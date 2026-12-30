@@ -345,13 +345,13 @@ impl App {
             });
             let code = &self.code;
             let Some(f) = view.forecasts.get(code) else { return };
-            ui.columns(3, |cols| {
+            p::card_row(ui, t, 3, |cols| {
                 for (col, (label, value)) in cols.iter_mut().zip([
                     ("Next rolling month", money(f.totals[0], code)),
                     ("Next 12 months", money(f.annual(), code)),
                     ("Active subscriptions", f.plans.to_string()),
                 ]) {
-                    p::panel(col, t, |ui| {
+                    col.scope(|ui| {
                         ui.label(p::small(t, label));
                         ui.add(Label::new(RichText::new(&value).font(p::bold(20.)).color(t.accent)).truncate()).on_hover_text(value);
                     });
@@ -359,8 +359,8 @@ impl App {
             });
             ui.label(p::small(t, "Projected charges, not averages. Rolling months start on the chosen day. Export includes each currency separately."));
             let height = (ui.ctx().content_rect().height() - 350.).max(270.);
-            ui.columns(2, |cols| {
-                p::panel(&mut cols[0], t, |ui| {
+            p::card_row(ui, t, 2, |cols| {
+                cols[0].scope(|ui| {
                     ui.label(p::section("Upcoming renewals"));
                     ScrollArea::vertical()
                         .id_salt(("calendar", &self.code))
@@ -377,7 +377,7 @@ impl App {
                             }
                         });
                 });
-                p::panel(&mut cols[1], t, |ui| {
+                cols[1].scope(|ui| {
                     ui.label(p::section("Monthly outflow"));
                     let peak = f.totals.iter().copied().max().unwrap_or(0).max(1);
                     ScrollArea::vertical().id_salt("months").max_height(height).auto_shrink([false, false]).show(ui, |ui| {
