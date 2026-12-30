@@ -1,0 +1,60 @@
+![Rusty Ledger](docs/images/banner.svg)
+
+# Ledger
+
+A local Windows desktop app for reviewing recurring debits and projecting upcoming renewals.
+[Download Ledger for Windows](https://github.com/rusty-win-tools/Ledger/releases/latest).
+Extract the archive and run `Ledger.exe`. No bank login, network service or spreadsheet program is required.
+
+## From statement to forecast
+
+1. Drop one CSV on the window, press **Ctrl+O**, or choose **Import CSV**. A file is read only after you choose it.
+2. Check the columns and first-row samples. Pick the date order, decimal mark, and whether spending is negative, positive, or split between debit/credit columns. Select a currency column or enter one code for the whole file. Never use a single code for a mixed-currency file.
+3. **Check & preview** validates the whole file. Spending should be negative, credits positive. Use **Edit columns** to correct the interpretation. Nothing is saved until you choose **Import**. If a field is invalid, correct the mapping or fix a copy of the CSV and reopen it.
+4. **Forecast** defaults to today. For an older statement, set **Forecast from** to its last date (`YYYY-MM-DD`) and choose **Apply**. Only transactions on or before that date inform the prediction. **Today** restores the live date. A custom date is for this session only.
+5. Choose a currency to see the next rolling month, next 12 months, and dated renewals. Select a renewal to inspect its evidence in **Subscriptions**.
+
+### Review and correct
+
+- **Subscriptions** shows the most recent matching run, latest dates, cadence, and expected cost. **Exclude** omits a pattern. **Include missed** projects a pattern forward even when an expected payment has not appeared. **Automatic** removes the override. Rules use the merchant, currency and price and survive later imports.
+- **Statements** lets you ignore or restore individual debits before detection. Credits and future rows do not count. To undo a wrong import, select one row, check the import number and count, then confirm **Remove import**. This removes its rows, their exclusions and rules that no longer have any matching debit. Source CSVs are untouched.
+- **Overrides** lists all manual rules and ignored debits, including those with too little evidence for a current pattern.
+- **Export renewals** creates a dated CSV for every currency, not just the selected one. **Subscriptions → Export all** includes missed and excluded patterns, evidence dates and per-pattern totals. Exports require a new filename. Formula-like merchant names are prefixed with an apostrophe.
+- **Ctrl+F** focuses the filter on a searchable page. **Ctrl+B** toggles the sidebar. Use the sidebar theme button for dark or light mode.
+
+## What counts as recurring?
+
+Ledger groups debits by case-insensitive, whitespace-normalized merchant, exact amount and currency. At least three distinct charge dates must support a consistent run. Ledger checks both consecutive gaps and accumulated drift from the first date. Allowed posting variation is one day for weekly, two for two/four-weekly, three for monthly, four for quarterly, five for six-monthly, and seven for yearly charges. The most recent run wins, then the longest and least shifted. Calendar months preserve the billing day where possible and support month-end and leap-year dates.
+
+A missed next charge is shown for review, **not** projected by default. Including it resumes the original schedule from the forecast date, without inventing past transactions. Forecasts sum actual scheduled amounts in half-open windows: the chosen start is included, the next month/year boundary is excluded. A weekly plan can have four or five charges in a month. There is no exchange-rate conversion or cross-currency total.
+
+These are estimates, not verified contracts. Irregular purchases can resemble subscriptions. Price changes, merchant-name changes, missing rows and multiple plans at the same merchant and price may split or obscure a pattern. No charge is made, cancelled or disputed.
+
+## CSV format and duplicates
+
+Use UTF-8 with a header, comma, semicolon or tab separators, and standard CSV quoting (double embedded quotes). Quoted commas and line breaks are supported. Limit: 16 MiB, 100,000 records, 3–64 columns. Example **synthetic** input:
+
+```csv
+Date,Description,Debit,Credit,Currency
+2024-01-31,"Example, monthly",7.01,,USD
+2024-02-29,"Example, monthly",7.01,,USD
+2024-03-31,"Example, monthly",7.01,,USD
+```
+
+Date components use `-`, `/` or `.` and a four-digit year. Split columns use magnitudes; only one side may be nonzero. Choose the decimal mark explicitly; thousands groups must have three digits. Parentheses indicate negatives. Amounts are integer minor units, not floating point. Three-letter currency codes are required; ordinary currencies use two decimals, zero-decimal currencies such as JPY, three-decimal currencies such as KWD, and CLF/UYW use their respective precision. Excess digits are rejected, not rounded.
+
+Zero amounts are skipped. Duplicate identity is date, normalized merchant, signed amount and currency. By default only one identical row in a file is kept and previously imported rows are skipped. For genuine repeated charges, enable **Keep identical rows**. Ledger then subtracts existing occurrences one-for-one instead of importing the same statement twice. Overlaps across different accounts cannot be distinguished automatically; review the preview.
+
+## Storage and development
+
+`%LOCALAPPDATA%\Ledger\ledger.json` holds the imported fields, exclusions and overrides in plain local JSON. Source paths, extra CSV columns and account credentials are not stored. Data is not sent to a service or logged. Protect the profile, backups and exported files. Close Ledger before copying or restoring the JSON. A failed load blocks edits rather than replacing the unreadable data. Appearance is saved separately.
+
+Build with stable Rust (MSVC), Visual Studio C++ Build Tools, Windows SDK and PowerShell. The app uses the vendored `pulse_ui`/eframe shell, native file dialogs, `csv`, `chrono` and Serde. No external runtime service is needed.
+
+```powershell
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+.\release.ps1
+```
+
+The release script supports x64 and ARM64 (`-Architecture arm64` with the matching target and tools). Tests use synthetic data only.
