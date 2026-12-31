@@ -81,6 +81,23 @@ Removing a workset never removes source files.
 From Hub or a shortcut, `Ledger.exe --handoff "C:\Example\input"` routes local
 paths through the same import flow at startup. Use supported input types only.
 
+## WinUI 3 preview
+
+The optional WinUI 3 interface uses a local Rust engine. It stores its own settings
+and Worksets under `%LOCALAPPDATA%\Rusty\Ledger.WinUI`. The release downloads
+still use the original interface; some features and shortcuts differ.
+
+From the repository root, with the .NET 10 SDK, Windows App Runtime 2, stable Rust
+for MSVC, Visual C++ tools and the Windows SDK:
+
+```powershell
+dotnet build .\winui\RustyLedger.csproj -c Release -r win-x64
+cargo test --locked --release --manifest-path .\winui\engine\Cargo.toml
+```
+
+Open `RustyLedger.exe` in the build output. Keep `rusty-ledger-engine.exe` and
+the other output files beside it. Press **Ctrl+Alt+J** for Worksets and help.
+
 ## Storage and development
 
 `%LOCALAPPDATA%\Ledger\ledger.json` holds the imported fields, exclusions and overrides in plain local JSON. Source paths, extra CSV columns and account credentials are not stored. Data is not sent to a service or logged. Protect the profile, backups and exported files. Close Ledger before copying or restoring the JSON. A failed load blocks edits rather than replacing the unreadable data. Appearance is saved separately.
