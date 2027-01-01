@@ -67,6 +67,13 @@ Date components use `-`, `/` or `.` and a four-digit year. Split columns use mag
 
 Zero amounts are skipped. Duplicate identity is date, normalized merchant, signed amount and currency. By default only one identical row in a file is kept and previously imported rows are skipped. For genuine repeated charges, enable **Keep identical rows**. Ledger then subtracts existing occurrences one-for-one instead of importing the same statement twice. Overlaps across different accounts cannot be distinguished automatically; review the preview.
 
+## App updates
+
+**App updates > Check for updates** compares this copy with the latest stable release on GitHub.
+Turn on **Check automatically** for daily checks while the app is open and an in-app notice for each new version.
+Checks are optional and off by default. They request only this app's public release address, never upload
+your files or install anything. Check preferences and results are saved locally.
+
 ## Worksets and offline guide
 
 Open **Worksets** from the sidebar or press **Ctrl+Alt+J**. Search page names,
